@@ -1,0 +1,366 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1rem 0;font-family:var(--font-sans)}
+h2.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.sec-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-secondary);margin:1.5rem 0 .6rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px}
+.dim-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dim-title{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.theory-pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--color-background-info);color:var(--color-text-info)}
+.criteria-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.criterion{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.crit-label{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px}
+.rating-row{display:flex;align-items:center;gap:6px}
+.rating-row input[type=range]{flex:1}
+.rating-val{font-size:13px;font-weight:500;min-width:20px;text-align:right;color:var(--color-text-primary)}
+.scale-labels{display:flex;justify-content:space-between;margin-top:2px}
+.scale-labels span{font-size:11px;color:var(--color-text-secondary)}
+.obs-area{width:100%;min-height:52px;resize:vertical;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px;font-size:12px;font-family:var(--font-sans);color:var(--color-text-primary);background:var(--color-background-secondary)}
+.obs-area::placeholder{color:var(--color-text-secondary)}
+.obs-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.score-bar{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.score-label{font-size:12px;color:var(--color-text-secondary)}
+.score-track{flex:1;height:6px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;transition:width .3s}
+.score-num{font-size:13px;font-weight:500;min-width:36px;text-align:right;color:var(--color-text-primary)}
+.kit-selector{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.kit-btn{font-size:12px;padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;cursor:pointer;background:transparent;color:var(--color-text-secondary)}
+.kit-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.kit-name-input{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 10px;font-size:13px;color:var(--color-text-primary);background:var(--color-background-secondary);width:200px}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:1rem 0}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.verdict-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:1rem 0}
+.verdict-cell{border-radius:var(--border-radius-md);padding:8px 4px;text-align:center;font-size:11px;font-weight:500}
+.lego-test{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-top:1rem}
+.lego-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.lego-row:last-child{border:none}
+.lego-q{font-size:13px;color:var(--color-text-primary);flex:1}
+.lego-opts{display:flex;gap:4px}
+.lego-opt{font-size:11px;padding:3px 10px;border:0.5px solid var(--color-border-secondary);border-radius:20px;cursor:pointer;background:transparent;color:var(--color-text-secondary)}
+.lego-opt.sel{background:var(--color-background-success);color:var(--color-text-success);border-color:transparent}
+.lego-opt.sel-no{background:var(--color-background-danger);color:var(--color-text-danger);border-color:transparent}
+.lego-opt.sel-mid{background:var(--color-background-warning);color:var(--color-text-warning);border-color:transparent}
+</style>
+
+<div class="wrap">
+<h2 class="sr-only">Tactile feedback testing framework — rate each dimension of a kit's physical interaction quality across six theory-grounded dimensions</h2>
+
+<div class="sec-label">Kit being tested</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:1rem">
+  <div class="kit-selector" id="kitSelector">
+    <button class="kit-btn active" onclick="setKit('40-in-1 Kit',this)">40-in-1</button>
+    <button class="kit-btn" onclick="setKit('5-in-1 Kit',this)">5-in-1</button>
+    <button class="kit-btn" onclick="setKit('10-in-1 Kit',this)">10-in-1</button>
+    <button class="kit-btn" onclick="setKit('Avishkaar MEX',this)">Avishkaar MEX</button>
+    <button class="kit-btn" onclick="setKit('KiwiCo / Kano',this)">KiwiCo / Kano</button>
+  </div>
+  <input class="kit-name-input" id="customKit" placeholder="or type custom kit name..." oninput="document.getElementById('currentKitLabel').textContent=this.value||currentKit">
+</div>
+<div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1.5rem">Scoring for: <span id="currentKitLabel" style="font-weight:500;color:var(--color-text-primary)">40-in-1 Kit</span></div>
+
+<div class="sec-label">Dimension 1 — Connection feedback &nbsp;<span class="theory-pill">Gibson 1979 · Affordance theory</span></div>
+<div class="card">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Does the physical act of connecting a component give clear, unambiguous sensory confirmation? Gibson's affordance theory: the object should communicate its own correct use through form alone.</div>
+  <div class="criteria-grid">
+    <div class="criterion">
+      <div class="crit-label">Click / snap clarity</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d1a')"><span class="rating-val" id="d1a-v">3</span></div>
+      <div class="scale-labels"><span>No signal</span><span>Unmistakable</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Resistance / effort</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d1b')"><span class="rating-val" id="d1b-v">3</span></div>
+      <div class="scale-labels"><span>Too easy/hard</span><span>Just right</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Reversibility (unplug ease)</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d1c')"><span class="rating-val" id="d1c-v">3</span></div>
+      <div class="scale-labels"><span>Stuck / fiddly</span><span>Smooth</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Wrong-way resistance</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d1d')"><span class="rating-val" id="d1d-v">3</span></div>
+      <div class="scale-labels"><span>Can misconnect</span><span>Foolproof</span></div>
+    </div>
+  </div>
+  <div class="obs-label">Observer notes (what you saw / heard the child do)</div>
+  <textarea class="obs-area" id="obs-d1" placeholder="e.g. Child connected wire backwards without resistance. Second attempt needed on 3 of 5 connections..."></textarea>
+  <div class="score-bar"><span class="score-label">Dimension score</span><div class="score-track"><div class="score-fill" id="d1-fill" style="width:60%;background:#7F77DD"></div></div><span class="score-num" id="d1-score">3.0 / 5</span></div>
+</div>
+
+<div class="sec-label">Dimension 2 — Grip and ergonomics &nbsp;<span class="theory-pill">Fitts' Law · Hand anthropometry</span></div>
+<div class="card">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Are components sized and shaped for 10–13 year old hands? Fitts' Law states that target acquisition time is determined by target size and distance — small targets on small hands = frustration and errors.</div>
+  <div class="criteria-grid">
+    <div class="criterion">
+      <div class="crit-label">Component size for age</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d2a')"><span class="rating-val" id="d2a-v">3</span></div>
+      <div class="scale-labels"><span>Too small</span><span>Perfect fit</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Screw / fastener usability</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d2b')"><span class="rating-val" id="d2b-v">3</span></div>
+      <div class="scale-labels"><span>Drops / strips</span><span>Confident</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Cable manageability</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d2c')"><span class="rating-val" id="d2c-v">3</span></div>
+      <div class="scale-labels"><span>Tangled / stiff</span><span>Clean routing</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">One-hand usable?</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d2d')"><span class="rating-val" id="d2d-v">3</span></div>
+      <div class="scale-labels"><span>Needs two hands</span><span>One-hand ok</span></div>
+    </div>
+  </div>
+  <div class="obs-label">Observer notes</div>
+  <textarea class="obs-area" id="obs-d2" placeholder="e.g. M3 screws dropped 4 times in 10 minutes. Child asked for help twice during motor mounting..."></textarea>
+  <div class="score-bar"><span class="score-label">Dimension score</span><div class="score-track"><div class="score-fill" id="d2-fill" style="width:60%;background:#7F77DD"></div></div><span class="score-num" id="d2-score">3.0 / 5</span></div>
+</div>
+
+<div class="sec-label">Dimension 3 — Error recovery &nbsp;<span class="theory-pill">Norman 1988 · Design of Everyday Things</span></div>
+<div class="card">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Norman's error theory: good design makes errors visible and reversible. For STEM kits, a child must be able to diagnose what went wrong from physical evidence alone — without needing an adult.</div>
+  <div class="criteria-grid">
+    <div class="criterion">
+      <div class="crit-label">Mismatch visibility</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d3a')"><span class="rating-val" id="d3a-v">3</span></div>
+      <div class="scale-labels"><span>Error invisible</span><span>Obvious mismatch</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Undo / redo ease</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d3b')"><span class="rating-val" id="d3b-v">3</span></div>
+      <div class="scale-labels"><span>Damage risk</span><span>Safe to undo</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Child recovers independently</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d3c')"><span class="rating-val" id="d3c-v">3</span></div>
+      <div class="scale-labels"><span>Needs adult</span><span>Self-recovers</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Frustration response</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d3d')"><span class="rating-val" id="d3d-v">3</span></div>
+      <div class="scale-labels"><span>Quit / breakdown</span><span>Persists calmly</span></div>
+    </div>
+  </div>
+  <div class="obs-label">Observer notes</div>
+  <textarea class="obs-area" id="obs-d3" placeholder="e.g. Child said 'it doesn't work' after wrong polarity — couldn't diagnose. LED gave no feedback on incorrect connection..."></textarea>
+  <div class="score-bar"><span class="score-label">Dimension score</span><div class="score-track"><div class="score-fill" id="d3-fill" style="width:60%;background:#7F77DD"></div></div><span class="score-num" id="d3-score">3.0 / 5</span></div>
+</div>
+
+<div class="sec-label">Dimension 4 — Satisfaction / reward &nbsp;<span class="theory-pill">Csikszentmihalyi 1990 · Flow theory</span></div>
+<div class="card">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Flow theory: the moment something works must feel rewarding enough to sustain engagement. The physical act of completion — hearing the buzzer, seeing the LED — IS the feedback loop. If the reward is weak, engagement collapses.</div>
+  <div class="criteria-grid">
+    <div class="criterion">
+      <div class="crit-label">First-success reaction</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d4a')"><span class="rating-val" id="d4a-v">3</span></div>
+      <div class="scale-labels"><span>Flat / indifferent</span><span>Visible delight</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Output vividness</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d4b')"><span class="rating-val" id="d4b-v">3</span></div>
+      <div class="scale-labels"><span>Weak / barely visible</span><span>Bold, clear</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Shareability impulse</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d4c')"><span class="rating-val" id="d4c-v">3</span></div>
+      <div class="scale-labels"><span>Does not share</span><span>Shows someone</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Repeat / tinker impulse</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d4d')"><span class="rating-val" id="d4d-v">3</span></div>
+      <div class="scale-labels"><span>Moves on quickly</span><span>Keeps tinkering</span></div>
+    </div>
+  </div>
+  <div class="obs-label">Observer notes</div>
+  <textarea class="obs-area" id="obs-d4" placeholder="e.g. Child smiled and said 'yes!' when fan spun. Immediately tried reversing wires unprompted. Showed parent within 30 seconds..."></textarea>
+  <div class="score-bar"><span class="score-label">Dimension score</span><div class="score-track"><div class="score-fill" id="d4-fill" style="width:60%;background:#7F77DD"></div></div><span class="score-num" id="d4-score">3.0 / 5</span></div>
+</div>
+
+<div class="sec-label">Dimension 5 — Transition between activities &nbsp;<span class="theory-pill">Cognitive Load Theory · Sweller 1988</span></div>
+<div class="card">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Sweller's Cognitive Load Theory: when the physical reconfiguration task consumes working memory, there is no capacity left for learning. Setup must be nearly automatic for learning to happen.</div>
+  <div class="criteria-grid">
+    <div class="criterion">
+      <div class="crit-label">Dismantling time</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d5a')"><span class="rating-val" id="d5a-v">3</span></div>
+      <div class="scale-labels"><span>&gt;10 min</span><span>&lt;2 min</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Reassembly confusion</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d5b')"><span class="rating-val" id="d5b-v">3</span></div>
+      <div class="scale-labels"><span>Always confused</span><span>Confident</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Manual guidance clarity</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d5c')"><span class="rating-val" id="d5c-v">3</span></div>
+      <div class="scale-labels"><span>No transition help</span><span>Step-by-step</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Engagement drop during setup</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d5d')"><span class="rating-val" id="d5d-v">3</span></div>
+      <div class="scale-labels"><span>Loses interest</span><span>Stays engaged</span></div>
+    </div>
+  </div>
+  <div class="obs-label">Observer notes</div>
+  <textarea class="obs-area" id="obs-d5" placeholder="e.g. Took 8 minutes to move from act 4 to act 5. Child distracted phone during reassembly. No transition guidance in manual..."></textarea>
+  <div class="score-bar"><span class="score-label">Dimension score</span><div class="score-track"><div class="score-fill" id="d5-fill" style="width:60%;background:#7F77DD"></div></div><span class="score-num" id="d5-score">3.0 / 5</span></div>
+</div>
+
+<div class="sec-label">Dimension 6 — Physical identity / material quality &nbsp;<span class="theory-pill">Somaesthetics · Shusterman 2008</span></div>
+<div class="card">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Shusterman's somaesthetics: the body's aesthetic experience of material quality is a form of intelligence. Children judge trustworthiness and value through material feel before they read a single instruction.</div>
+  <div class="criteria-grid">
+    <div class="criterion">
+      <div class="crit-label">Material perceived quality</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d6a')"><span class="rating-val" id="d6a-v">3</span></div>
+      <div class="scale-labels"><span>Cheap / toy-like</span><span>Solid, premium</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Component durability in use</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d6b')"><span class="rating-val" id="d6b-v">3</span></div>
+      <div class="scale-labels"><span>Breaks / bends</span><span>Robust</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Proprietary feel</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d6c')"><span class="rating-val" id="d6c-v">3</span></div>
+      <div class="scale-labels"><span>Generic / off-shelf</span><span>Distinctive</span></div>
+    </div>
+    <div class="criterion">
+      <div class="crit-label">Chassis surface finish</div>
+      <div class="rating-row"><input type="range" min="1" max="5" value="3" step="1" oninput="rate(this,'d6d')"><span class="rating-val" id="d6d-v">3</span></div>
+      <div class="scale-labels"><span>Rough / sticky</span><span>Smooth, pleasant</span></div>
+    </div>
+  </div>
+  <div class="obs-label">Observer notes</div>
+  <textarea class="obs-area" id="obs-d6" placeholder="e.g. Acrylic chassis edges sharp — child flinched. Sensor housing felt hollow. Double-sided tape residue after 3 resets..."></textarea>
+  <div class="score-bar"><span class="score-label">Dimension score</span><div class="score-track"><div class="score-fill" id="d6-fill" style="width:60%;background:#7F77DD"></div></div><span class="score-num" id="d6-score">3.0 / 5</span></div>
+</div>
+
+<div class="sec-label">The LEGO test — 6 binary benchmarks</div>
+<div class="lego-test">
+  <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Ask these 6 questions comparing the kit against LEGO Technic as a gold standard of tactile feedback for the same age group. Select Yes / Partial / No for each.</div>
+  <div id="legoRows"></div>
+</div>
+
+<div class="sec-label">Overall score summary</div>
+<div class="summary-grid" id="summaryGrid"></div>
+
+<div class="verdict-bar" id="verdictBar"></div>
+
+<button style="margin-top:1rem" onclick="sendPrompt('Based on the tactile framework scores, what design changes would most improve the 40-in-1 kit?')">What design changes does this score suggest? ↗</button>
+
+</div>
+
+<script>
+const dims = ['d1','d2','d3','d4','d5','d6'];
+const dimNames = ['Connection feedback','Grip & ergonomics','Error recovery','Satisfaction','Transition','Material quality'];
+const dimColors = ['#7F77DD','#1D9E75','#D85A30','#639922','#BA7517','#D4537E'];
+let currentKit = '40-in-1 Kit';
+
+const legoQs = [
+  'Can the child connect any component without looking at the manual?',
+  'Does a successful connection produce a sound or resistance cue?',
+  'Is every component keyed so it cannot be inserted incorrectly?',
+  'Can the child dismantle and rebuild an activity in under 3 minutes?',
+  'Does the output (LED, buzzer, motor) respond within 1 second of correct assembly?',
+  'Would a child intuitively know the activity is complete without being told?'
+];
+
+function setKit(name, btn){
+  currentKit = name;
+  document.querySelectorAll('.kit-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('currentKitLabel').textContent = name;
+  document.getElementById('customKit').value = '';
+}
+
+function rate(input, id){
+  const v = parseInt(input.value);
+  document.getElementById(id+'-v').textContent = v;
+  const dim = id.slice(0,2);
+  updateDimScore(dim);
+}
+
+function updateDimScore(dim){
+  const ids = ['a','b','c','d'].map(x=>dim+x);
+  const vals = ids.map(id=>{
+    const el = document.querySelector(`input[oninput*="'${id}'"]`);
+    return el ? parseInt(el.value) : 3;
+  });
+  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+  const pct = ((avg-1)/4*100).toFixed(0);
+  const fill = document.getElementById(dim+'-fill');
+  const score = document.getElementById(dim+'-score');
+  if(fill) fill.style.width = pct+'%';
+  if(score) score.textContent = avg.toFixed(1)+' / 5';
+  updateSummary();
+}
+
+function updateSummary(){
+  const scores = dims.map(dim=>{
+    const ids = ['a','b','c','d'].map(x=>dim+x);
+    const vals = ids.map(id=>{
+      const el = document.querySelector(`input[oninput*="'${id}'"]`);
+      return el ? parseInt(el.value) : 3;
+    });
+    return vals.reduce((a,b)=>a+b,0)/vals.length;
+  });
+  const overall = scores.reduce((a,b)=>a+b,0)/scores.length;
+  const grid = document.getElementById('summaryGrid');
+  grid.innerHTML = scores.map((s,i)=>`
+    <div class="metric-card">
+      <div class="metric-label">${dimNames[i]}</div>
+      <div class="metric-val" style="color:${dimColors[i]}">${s.toFixed(1)}</div>
+      <div class="metric-sub">out of 5</div>
+    </div>
+  `).join('')+`
+    <div class="metric-card" style="border:1px solid var(--color-border-secondary)">
+      <div class="metric-label">Overall tactile</div>
+      <div class="metric-val">${overall.toFixed(1)}</div>
+      <div class="metric-sub">out of 5</div>
+    </div>
+  `;
+  const vbar = document.getElementById('verdictBar');
+  const verdicts = [
+    {range:[1,2],label:'Significant redesign needed',bg:'var(--color-background-danger)',col:'var(--color-text-danger)'},
+    {range:[2,3],label:'Below standard — improve',bg:'var(--color-background-warning)',col:'var(--color-text-warning)'},
+    {range:[3,3.5],label:'Acceptable — refine',bg:'#EAF3DE',col:'#3B6D11'},
+    {range:[3.5,4],label:'Good — minor polish',bg:'#E1F5EE',col:'#0F6E56'},
+    {range:[4,5.1],label:'Excellent benchmark',bg:'var(--color-background-info)',col:'var(--color-text-info)'},
+  ];
+  const v = verdicts.find(x=>overall>=x.range[0]&&overall<x.range[1])||verdicts[4];
+  vbar.innerHTML = `<div style="grid-column:1/-1;background:${v.bg};color:${v.col};border-radius:var(--border-radius-md);padding:10px 14px;font-size:13px;font-weight:500;text-align:center">Verdict: ${v.label} (${overall.toFixed(1)}/5)</div>`;
+}
+
+function buildLego(){
+  const container = document.getElementById('legoRows');
+  legoQs.forEach((q,i)=>{
+    const row = document.createElement('div');
+    row.className = 'lego-row';
+    row.innerHTML = `<div class="lego-q">${q}</div><div class="lego-opts" id="lego-${i}">
+      <button class="lego-opt" onclick="selectLego(${i},'yes',this)">Yes</button>
+      <button class="lego-opt" onclick="selectLego(${i},'partial',this)">Partial</button>
+      <button class="lego-opt" onclick="selectLego(${i},'no',this)">No</button>
+    </div>`;
+    container.appendChild(row);
+  });
+}
+
+function selectLego(i, val, btn){
+  const opts = document.querySelectorAll(`#lego-${i} .lego-opt`);
+  opts.forEach(o=>{o.classList.remove('sel','sel-no','sel-mid')});
+  if(val==='yes') btn.classList.add('sel');
+  else if(val==='no') btn.classList.add('sel-no');
+  else btn.classList.add('sel-mid');
+}
+
+buildLego();
+updateSummary();
+dims.forEach(d=>['a','b','c','d'].forEach(x=>{}));
+</script>
